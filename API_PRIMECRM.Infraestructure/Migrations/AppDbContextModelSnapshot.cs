@@ -22,6 +22,116 @@ namespace API_PRIMECRM.Infraestructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("API_PRIMECRM.Domain.Models.Finances.AdsTransactions", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("DailyAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Descripcion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Duration")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FinancialTransactionsHistoryId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Paid")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FinancialTransactionsHistoryId")
+                        .IsUnique()
+                        .HasFilter("[FinancialTransactionsHistoryId] IS NOT NULL");
+
+                    b.ToTable("AdsTransactions");
+                });
+
+            modelBuilder.Entity("API_PRIMECRM.Domain.Models.Finances.History.FinancialTransactionsHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AdsTransactionId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("AmountTransaction")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PaymentStatus")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SaleId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TransactionId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TypeTransaction")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FinancialTransactionsHistory");
+                });
+
+            modelBuilder.Entity("API_PRIMECRM.Domain.Models.Finances.Transaction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Category")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Descriptions")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("FinancialTransactionsHistoryId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TypeTransaction")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FinancialTransactionsHistoryId")
+                        .IsUnique();
+
+                    b.ToTable("Transactions");
+                });
+
             modelBuilder.Entity("API_PRIMECRM.Domain.Models.Inventario.InventoryMovement", b =>
                 {
                     b.Property<int>("Id")
@@ -319,6 +429,9 @@ namespace API_PRIMECRM.Infraestructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AdsTransactionsId")
+                        .HasColumnType("int");
+
                     b.Property<int>("BrandId")
                         .HasColumnType("int");
 
@@ -331,6 +444,8 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AdsTransactionsId");
 
                     b.HasIndex("BrandId");
 
@@ -399,7 +514,13 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                     b.Property<decimal>("EstimatedTotalSV")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int>("FinancialTransactionsHistoryId")
+                        .HasColumnType("int");
+
                     b.Property<int>("FreightCompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("HistoryTransactionId")
                         .HasColumnType("int");
 
                     b.Property<int>("InventoryMovementId")
@@ -435,6 +556,8 @@ namespace API_PRIMECRM.Infraestructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("FinancialTransactionsHistoryId");
+
                     b.HasIndex("FreightCompanyId");
 
                     b.HasIndex("InventoryMovementId")
@@ -465,6 +588,9 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("FinancialTransactionsHistoryId")
+                        .HasColumnType("int");
 
                     b.Property<int>("FundsLocation")
                         .HasColumnType("int");
@@ -502,6 +628,9 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                     b.Property<int?>("SalesChannelId")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("SettlementAmount")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<int>("SettlementStatus")
                         .HasColumnType("int");
 
@@ -524,6 +653,10 @@ namespace API_PRIMECRM.Infraestructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("FinancialTransactionsHistoryId")
+                        .IsUnique()
+                        .HasFilter("[FinancialTransactionsHistoryId] IS NOT NULL");
+
                     b.HasIndex("InventoryMovementId")
                         .IsUnique();
 
@@ -534,6 +667,27 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                     b.HasIndex("CourierCompanyId", "SaleStatus", "SettlementStatus");
 
                     b.ToTable("Sales");
+                });
+
+            modelBuilder.Entity("API_PRIMECRM.Domain.Models.Finances.AdsTransactions", b =>
+                {
+                    b.HasOne("API_PRIMECRM.Domain.Models.Finances.History.FinancialTransactionsHistory", "FinancialTransactionsHistory")
+                        .WithOne("AdsTransaction")
+                        .HasForeignKey("API_PRIMECRM.Domain.Models.Finances.AdsTransactions", "FinancialTransactionsHistoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("FinancialTransactionsHistory");
+                });
+
+            modelBuilder.Entity("API_PRIMECRM.Domain.Models.Finances.Transaction", b =>
+                {
+                    b.HasOne("API_PRIMECRM.Domain.Models.Finances.History.FinancialTransactionsHistory", "FinancialTransactionsHistory")
+                        .WithOne("Transaction")
+                        .HasForeignKey("API_PRIMECRM.Domain.Models.Finances.Transaction", "FinancialTransactionsHistoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FinancialTransactionsHistory");
                 });
 
             modelBuilder.Entity("API_PRIMECRM.Domain.Models.Inventario.InventoryMovement", b =>
@@ -568,6 +722,10 @@ namespace API_PRIMECRM.Infraestructure.Migrations
 
             modelBuilder.Entity("API_PRIMECRM.Domain.Models.Masters.Product", b =>
                 {
+                    b.HasOne("API_PRIMECRM.Domain.Models.Finances.AdsTransactions", null)
+                        .WithMany("Products")
+                        .HasForeignKey("AdsTransactionsId");
+
                     b.HasOne("API_PRIMECRM.Domain.Models.Masters.Brand", "Brand")
                         .WithMany("Products")
                         .HasForeignKey("BrandId")
@@ -579,6 +737,12 @@ namespace API_PRIMECRM.Infraestructure.Migrations
 
             modelBuilder.Entity("API_PRIMECRM.Domain.Models.Reabastecimimento.RestockOrder", b =>
                 {
+                    b.HasOne("API_PRIMECRM.Domain.Models.Finances.History.FinancialTransactionsHistory", "FinancialTransactionsHistory")
+                        .WithMany()
+                        .HasForeignKey("FinancialTransactionsHistoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("API_PRIMECRM.Domain.Models.Masters.FreightCompany", "FreightCompany")
                         .WithMany("RestockOrders")
                         .HasForeignKey("FreightCompanyId")
@@ -603,6 +767,8 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("FinancialTransactionsHistory");
+
                     b.Navigation("FreightCompany");
 
                     b.Navigation("InventoryMovement");
@@ -619,6 +785,11 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                         .HasForeignKey("CourierCompanyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("API_PRIMECRM.Domain.Models.Finances.History.FinancialTransactionsHistory", "FinancialTransactionsHistory")
+                        .WithOne("Sale")
+                        .HasForeignKey("API_PRIMECRM.Domain.Models.Ventas.Sale", "FinancialTransactionsHistoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("API_PRIMECRM.Domain.Models.Inventario.InventoryMovement", "InventoryMovement")
                         .WithOne("Sale")
@@ -639,11 +810,27 @@ namespace API_PRIMECRM.Infraestructure.Migrations
 
                     b.Navigation("CourierCompany");
 
+                    b.Navigation("FinancialTransactionsHistory");
+
                     b.Navigation("InventoryMovement");
 
                     b.Navigation("Product");
 
                     b.Navigation("SalesChannel");
+                });
+
+            modelBuilder.Entity("API_PRIMECRM.Domain.Models.Finances.AdsTransactions", b =>
+                {
+                    b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("API_PRIMECRM.Domain.Models.Finances.History.FinancialTransactionsHistory", b =>
+                {
+                    b.Navigation("AdsTransaction");
+
+                    b.Navigation("Sale");
+
+                    b.Navigation("Transaction");
                 });
 
             modelBuilder.Entity("API_PRIMECRM.Domain.Models.Inventario.InventoryMovement", b =>

@@ -2,6 +2,7 @@ using API_PRIMECRM.Application.Services.InventoryMovements;
 using API_PRIMECRM.Application.Services.Master;
 using API_PRIMECRM.Application.Services.Restock_Orders;
 using API_PRIMECRM.Application.Services.Sales;
+using API_PRIMECRM.Application.Services.Transactions;
 using API_PRIMECRM.Domain.Interfaces;
 using API_PRIMECRM.Domain.Interfaces.Finance;
 using API_PRIMECRM.Domain.Interfaces.Inventory;
@@ -67,6 +68,7 @@ builder.Services.AddScoped<PaymentMethodProvider>();
 builder.Services.AddScoped<IRestockOrderService, RestockOrderService>();
 builder.Services.AddScoped<ISaleService, SaleService>();
 builder.Services.AddScoped<IInventoryMovementsService, InventoryMovementService>();
+builder.Services.AddScoped<ITransactionService, TransactionService>();
 
 
 

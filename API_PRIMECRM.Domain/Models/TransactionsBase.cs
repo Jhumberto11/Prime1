@@ -7,8 +7,8 @@ namespace API_PRIMECRM.Domain.Models
 {
     public class TransactionsBase
     {
-        public int FinancialTransactionsHistoryId { get; set; }
-        public FinancialTransactionsHistory FinancialTransactionsHistory { get; set; } = new FinancialTransactionsHistory();
+        public int? FinancialTransactionsHistoryId { get; set; }
+        public FinancialTransactionsHistory? FinancialTransactionsHistory { get; set; } = null!;
 
 
     }

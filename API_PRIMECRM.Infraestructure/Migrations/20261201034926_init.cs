@@ -57,6 +57,25 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "FinancialTransactionsHistory",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Date = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    TypeTransaction = table.Column<int>(type: "int", nullable: false),
+                    AmountTransaction = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    PaymentStatus = table.Column<int>(type: "int", nullable: false),
+                    TransactionId = table.Column<int>(type: "int", nullable: true),
+                    AdsTransactionId = table.Column<int>(type: "int", nullable: true),
+                    SaleId = table.Column<int>(type: "int", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_FinancialTransactionsHistory", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "FreightCompanies",
                 columns: table => new
                 {
@@ -135,18 +154,74 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "AdsTransactions",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Date = table.Column<DateOnly>(type: "date", nullable: false),
+                    Duration = table.Column<int>(type: "int", nullable: false),
+                    DailyAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Descripcion = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    TotalAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Paid = table.Column<bool>(type: "bit", nullable: false),
+                    FinancialTransactionsHistoryId = table.Column<int>(type: "int", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AdsTransactions", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_AdsTransactions_FinancialTransactionsHistory_FinancialTransactionsHistoryId",
+                        column: x => x.FinancialTransactionsHistoryId,
+                        principalTable: "FinancialTransactionsHistory",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Transactions",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Date = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Descriptions = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Category = table.Column<int>(type: "int", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    TypeTransaction = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    FinancialTransactionsHistoryId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Transactions", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Transactions_FinancialTransactionsHistory_FinancialTransactionsHistoryId",
+                        column: x => x.FinancialTransactionsHistoryId,
+                        principalTable: "FinancialTransactionsHistory",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Products",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     BrandId = table.Column<int>(type: "int", nullable: false),
+                    AdsTransactionsId = table.Column<int>(type: "int", nullable: true),
                     Name = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     IsActive = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Products", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Products_AdsTransactions_AdsTransactionsId",
+                        column: x => x.AdsTransactionsId,
+                        principalTable: "AdsTransactions",
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Products_Brands_BrandId",
                         column: x => x.BrandId,
@@ -167,7 +242,9 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                     Quantity = table.Column<int>(type: "int", nullable: false),
                     UnitCost = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     Notes = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
-                    RestockOrderId = table.Column<int>(type: "int", nullable: false)
+                    OrderStatus = table.Column<int>(type: "int", nullable: false),
+                    RestockOrderId = table.Column<int>(type: "int", nullable: true),
+                    SaleId = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -176,53 +253,6 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                         name: "FK_InventoryMovements_Products_ProductID",
                         column: x => x.ProductID,
                         principalTable: "Products",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Sales",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    SaleDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    ProductId = table.Column<int>(type: "int", nullable: false),
-                    Quantity = table.Column<int>(type: "int", nullable: false),
-                    SaleAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    UnitCostAtSale = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Department = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Municipality = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    CourierCompanyId = table.Column<int>(type: "int", nullable: false),
-                    ShippingCost = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    CashHandlingFee = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    TrackingNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    SaleStatus = table.Column<int>(type: "int", nullable: false),
-                    SettlementStatus = table.Column<int>(type: "int", nullable: false),
-                    FundsLocation = table.Column<int>(type: "int", nullable: false),
-                    ShippingPaymentMode = table.Column<int>(type: "int", nullable: false),
-                    SalesChannelId = table.Column<int>(type: "int", nullable: false),
-                    Notes = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Sales", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Sales_CourierCompanies_CourierCompanyId",
-                        column: x => x.CourierCompanyId,
-                        principalTable: "CourierCompanies",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_Sales_Products_ProductId",
-                        column: x => x.ProductId,
-                        principalTable: "Products",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_Sales_SalesChannels_SalesChannelId",
-                        column: x => x.SalesChannelId,
-                        principalTable: "SalesChannels",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -252,11 +282,19 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                     PaymentStatus = table.Column<int>(type: "int", nullable: false),
                     PackageStatus = table.Column<int>(type: "int", nullable: false),
                     Notes = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
-                    InventoryMovementId = table.Column<int>(type: "int", nullable: false)
+                    InventoryMovementId = table.Column<int>(type: "int", nullable: false),
+                    HistoryTransactionId = table.Column<int>(type: "int", nullable: false),
+                    FinancialTransactionsHistoryId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_RestockOrders", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_RestockOrders_FinancialTransactionsHistory_FinancialTransactionsHistoryId",
+                        column: x => x.FinancialTransactionsHistoryId,
+                        principalTable: "FinancialTransactionsHistory",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_RestockOrders_FreightCompanies_FreightCompanyId",
                         column: x => x.FreightCompanyId,
@@ -279,6 +317,70 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                         name: "FK_RestockOrders_Products_ProductId",
                         column: x => x.ProductId,
                         principalTable: "Products",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Sales",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    SaleDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ProductId = table.Column<int>(type: "int", nullable: false),
+                    Quantity = table.Column<int>(type: "int", nullable: false),
+                    SaleAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    UnitCostAtSale = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Department = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Municipality = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    CourierCompanyId = table.Column<int>(type: "int", nullable: false),
+                    ShippingCostRate = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    CashHandlingFee = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    TotalShippingCost = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    TrackingNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    InventoryMovementId = table.Column<int>(type: "int", nullable: false),
+                    SaleStatus = table.Column<int>(type: "int", nullable: false),
+                    SettlementStatus = table.Column<int>(type: "int", nullable: false),
+                    FundsLocation = table.Column<int>(type: "int", nullable: false),
+                    ShippingPaymentMode = table.Column<int>(type: "int", nullable: false),
+                    SettlementAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    SalesChannelId = table.Column<int>(type: "int", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    Profit = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    FinancialTransactionsHistoryId = table.Column<int>(type: "int", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Sales", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Sales_CourierCompanies_CourierCompanyId",
+                        column: x => x.CourierCompanyId,
+                        principalTable: "CourierCompanies",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Sales_FinancialTransactionsHistory_FinancialTransactionsHistoryId",
+                        column: x => x.FinancialTransactionsHistoryId,
+                        principalTable: "FinancialTransactionsHistory",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Sales_InventoryMovements_InventoryMovementId",
+                        column: x => x.InventoryMovementId,
+                        principalTable: "InventoryMovements",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Sales_Products_ProductId",
+                        column: x => x.ProductId,
+                        principalTable: "Products",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Sales_SalesChannels_SalesChannelId",
+                        column: x => x.SalesChannelId,
+                        principalTable: "SalesChannels",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -314,6 +416,13 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AdsTransactions_FinancialTransactionsHistoryId",
+                table: "AdsTransactions",
+                column: "FinancialTransactionsHistoryId",
+                unique: true,
+                filter: "[FinancialTransactionsHistoryId] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Brands_Name",
@@ -373,6 +482,11 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_Products_AdsTransactionsId",
+                table: "Products",
+                column: "AdsTransactionsId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Products_BrandId",
                 table: "Products",
                 column: "BrandId");
@@ -382,6 +496,11 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                 table: "Products",
                 column: "Name",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RestockOrders_FinancialTransactionsHistoryId",
+                table: "RestockOrders",
+                column: "FinancialTransactionsHistoryId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_RestockOrders_FreightCompanyId",
@@ -410,6 +529,19 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                 columns: new[] { "CourierCompanyId", "SaleStatus", "SettlementStatus" });
 
             migrationBuilder.CreateIndex(
+                name: "IX_Sales_FinancialTransactionsHistoryId",
+                table: "Sales",
+                column: "FinancialTransactionsHistoryId",
+                unique: true,
+                filter: "[FinancialTransactionsHistoryId] IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Sales_InventoryMovementId",
+                table: "Sales",
+                column: "InventoryMovementId",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Sales_ProductId_SaleDate",
                 table: "Sales",
                 columns: new[] { "ProductId", "SaleDate" });
@@ -423,6 +555,12 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                 name: "IX_SalesChannels_Name",
                 table: "SalesChannels",
                 column: "Name",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Transactions_FinancialTransactionsHistoryId",
+                table: "Transactions",
+                column: "FinancialTransactionsHistoryId",
                 unique: true);
         }
 
@@ -442,6 +580,9 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                 name: "RestockOrders");
 
             migrationBuilder.DropTable(
+                name: "Transactions");
+
+            migrationBuilder.DropTable(
                 name: "Liquidations");
 
             migrationBuilder.DropTable(
@@ -451,13 +592,13 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                 name: "FreightCompanies");
 
             migrationBuilder.DropTable(
-                name: "InventoryMovements");
-
-            migrationBuilder.DropTable(
                 name: "PaymentMethods");
 
             migrationBuilder.DropTable(
                 name: "CourierCompanies");
+
+            migrationBuilder.DropTable(
+                name: "InventoryMovements");
 
             migrationBuilder.DropTable(
                 name: "SalesChannels");
@@ -466,7 +607,13 @@ namespace API_PRIMECRM.Infraestructure.Migrations
                 name: "Products");
 
             migrationBuilder.DropTable(
+                name: "AdsTransactions");
+
+            migrationBuilder.DropTable(
                 name: "Brands");
+
+            migrationBuilder.DropTable(
+                name: "FinancialTransactionsHistory");
         }
     }
 }

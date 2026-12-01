@@ -1,4 +1,5 @@
-﻿using API_PRIMECRM.Domain.Models.Inventario;
+﻿using API_PRIMECRM.Domain.Models.Finances.History;
+using API_PRIMECRM.Domain.Models.Inventario;
 using API_PRIMECRM.Domain.Models.Liquidaciones;
 using API_PRIMECRM.Domain.Models.Masters;
 using System;
@@ -117,9 +118,9 @@ namespace API_PRIMECRM.Domain.Models.Ventas
         [Column(TypeName = "decimal(18,2)")]
         public decimal Profit { get; set; } = 0m;
 
-        
 
 
- 
+
+
     }
 }

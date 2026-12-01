@@ -31,9 +31,6 @@ namespace API_PRIMECRM.Domain.Models.Finances.Enums
         Loan = 17, // Prestamos
 
 
-        // Inversion
-        TransferToBroker =  100
-
 
 
 

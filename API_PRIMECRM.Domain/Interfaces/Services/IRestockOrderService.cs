@@ -1,4 +1,5 @@
 ﻿using API_PRIMECRM.Domain.DTOs.Restock;
+using API_PRIMECRM.Domain.Models.Finances.Enums;
 using API_PRIMECRM.Domain.Models.Reabastecimimento;
 using System;
 using System.Collections.Generic;
@@ -27,6 +28,6 @@ namespace API_PRIMECRM.Domain.Interfaces.Services
         Task<RestockOrder?> ChangeStatusDeliverded(int id, bool delivered);
         Task<RestockOrder?> RevertStatusDeliveryAsync(int id);
 
-        Task<RestockOrder?> ChangeStatusPayments(int id, bool paid);
+        Task ChangeStatusPayments(int id, Status status);
     }
 }
