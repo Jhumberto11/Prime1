@@ -12,5 +12,6 @@ namespace API_PRIMECRM.Domain.DTOs.Finance
         public decimal Amount { get; set; }
         public TypeTransaction TypeTransaction { get; set; }
         public Status Status { get; set; } = Status.Pending;
+        
     }
 }
