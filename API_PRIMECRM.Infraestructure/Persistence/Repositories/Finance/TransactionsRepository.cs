@@ -35,7 +35,14 @@ public class TransactionsRepository : IITransactionRepository
 
     public async Task<Transaction> GetTransactionForUpdateByIdAsync(int id)
     {
-        return await _context.Transactions.FirstOrDefaultAsync(t => t.Id == id);
+        return await _context.Transactions.FirstOrDefaultAsync(t => t.Id == id) ?? throw new InvalidOperationException($"Transaction with ID {id} not found.");
+    }
+
+    public async Task<Transaction> UpdateTransactionAmountAsync(Transaction transaction)
+    {
+        _context.Transactions.Update(transaction);
+        await _context.SaveChangesAsync();
+        return transaction;
     }
 
     

@@ -76,6 +76,7 @@ namespace PrimeCRM_Api.Infraestructure.Persistence
 
         public DbSet<Transaction> Transactions { get; set; }
         public DbSet<FinancialTransactionsHistory> FinancialTransactionsHistory { get; set; }
+        public DbSet<AdsTransactions> AdsTransactions { get; set; }
 
 
 

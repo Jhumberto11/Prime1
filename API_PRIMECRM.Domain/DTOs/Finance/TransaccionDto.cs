@@ -7,7 +7,7 @@ namespace API_PRIMECRM.Domain.DTOs.Finance
 {
     public class TransaccionDto
     {
-        public string Descriptions { get; set; }
+        public string Descriptions { get; set; } = string.Empty;
         public CategoryTransaction Category { get; set; }
         public decimal Amount { get; set; }
         public TypeTransaction TypeTransaction { get; set; }

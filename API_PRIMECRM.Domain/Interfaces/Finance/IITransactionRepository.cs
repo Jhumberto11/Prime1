@@ -11,5 +11,6 @@ public interface IITransactionRepository
     public Task<IEnumerable<Transaction>> GetAllTransactionsAsync();
     public Task DeleteTransactionAsync(Transaction transaction);
 
-    
+    public Task<Transaction> UpdateTransactionAmountAsync(Transaction transaction);
+
 }

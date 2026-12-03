@@ -6,12 +6,13 @@ using API_PRIMECRM.Domain.Interfaces.Finance;
 using API_PRIMECRM.Domain.Models.Finances.History;
 using System.Net.WebSockets;
 using API_PRIMECRM.Domain.DTOs.Finance;
+using API_PRIMECRM.Infraestructure.Persistence.Repositories;
 
 namespace API_PRIMECRM.Application.Services.Transactions;
 
-public class TransactionService : ITransactionService
+public class TransactionService : ITransactionsService
 {
-    private readonly IITransactionRepository _transactionRepository;
+   private readonly IITransactionRepository _transactionRepository;
 
     public TransactionService(
         IITransactionRepository transactionRepository)
@@ -21,100 +22,163 @@ public class TransactionService : ITransactionService
                 nameof(transactionRepository));
     }
 
-    public async Task AddTransactionAsync(TransaccionDto transactionDto)
+    // ==========================================
+    // CREATE EXPENSE
+    // ==========================================
+
+    public Task<Transaction> CreateExpenseTransactionAsync(
+        TransaccionDto transaction)
     {
-        ArgumentNullException.ThrowIfNull(transactionDto);
+        return CreateTransactionAsync(
+            transaction,
+            TypeTransaction.Spent,
+            FinancialTypeTransaction.SpentTransaction
+        );
+    }
 
-        if (transactionDto.Amount == 0m)
-            throw new ArgumentException(
-                "El monto no puede ser cero.",
-                nameof(transactionDto.Amount));
+    // ==========================================
+    // CREATE INCOME
+    // ==========================================
 
-        if (!Enum.IsDefined(transactionDto.TypeTransaction))
-            throw new ArgumentException(
-                "El tipo de transacción no es válido.",
-                nameof(transactionDto.TypeTransaction));
+    public Task<Transaction> CreateIncomeTransactionAsync(
+        TransaccionDto transaction)
+    {
+        return CreateTransactionAsync(
+            transaction,
+            TypeTransaction.Income,
+            FinancialTypeTransaction.IncomeTransaction
+        );
+    }
 
-        // Normalizar el signo según el tipo de transacción
-        decimal amount = transactionDto.TypeTransaction == TypeTransaction.Income
-            ? Math.Abs(transactionDto.Amount)
-            : -Math.Abs(transactionDto.Amount);
+    // ==========================================
+    // PRIVATE CREATE METHOD
+    // ==========================================
 
-        var financialType = transactionDto.TypeTransaction switch
+    private async Task<Transaction> CreateTransactionAsync(
+        TransaccionDto transaction,
+        TypeTransaction type,
+        FinancialTypeTransaction financialType)
+    {
+        ArgumentNullException.ThrowIfNull(transaction);
+
+        if (transaction.Amount == 0m)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(transaction.Amount),
+                "Transaction amount cannot be zero.");
+        }
+
+        // Normalize amount according to transaction type
+        decimal amount = type switch
         {
             TypeTransaction.Income =>
-                FinancialTypeTransaction.IncomeTransaction,
+                Math.Abs(transaction.Amount),
 
+            TypeTransaction.Spent =>
+                -Math.Abs(transaction.Amount),
 
-            _ =>
-                FinancialTypeTransaction.SpentTransaction
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(type),
+                "Invalid transaction type.")
         };
 
-        var transactionToAdd = new Transaction
+        var transactionDate = DateTime.UtcNow;
+
+        var newTransaction = new Transaction
         {
+            Descriptions = transaction.Descriptions,
+            Category = transaction.Category,
             Amount = amount,
-            Category = transactionDto.Category,
-            Descriptions = transactionDto.Descriptions,
-            TypeTransaction = transactionDto.TypeTransaction,
-            Status = transactionDto.Status,
+            TypeTransaction = type,
+            Status = Status.Pending,
+            Date = transactionDate,
 
-            FinancialTransactionsHistory = new FinancialTransactionsHistory
-            {
-                AmountTransaction = amount,
-                PaymentStatus = transactionDto.Status,
-                TypeTransaction = financialType
-            }
+            FinancialTransactionsHistory =
+                new FinancialTransactionsHistory
+                {
+                    AmountTransaction = amount,
+                    TypeTransaction = financialType,
+                    PaymentStatus = Status.Pending,
+                    Date = transactionDate
+                }
         };
 
-        await _transactionRepository.AddTransactionAsync(transactionToAdd);
+        await _transactionRepository.AddTransactionAsync(
+            newTransaction);
+
+        return newTransaction;
     }
 
- 
+    // ==========================================
+    // GET TRANSACTION BY ID
+    // ==========================================
 
-    public async Task<IEnumerable<Transaction>>
-        GetAllTransactionsAsync()
-    {
-        var transactions =
-            await _transactionRepository.GetAllTransactionsAsync();
-
-        return transactions ?? Enumerable.Empty<Transaction>();
-    }
-
-    public async Task<Transaction> GetTransactionByIdAsync(int id)
+    public async Task<Transaction?> GetTransactionByIdAsync(int id)
     {
         if (id <= 0)
+        {
             throw new ArgumentOutOfRangeException(
                 nameof(id),
-                "El ID debe ser mayor que cero.");
+                "Transaction ID must be greater than zero.");
+        }
 
-        var transaction =
-            await _transactionRepository
-                .GetTransactionForUpdateByIdAsync(id);
-
-        return transaction
-            ?? throw new KeyNotFoundException(
-                $"No se encontró la transacción {id}.");
+        return await _transactionRepository
+            .GetTransactionForUpdateByIdAsync(id);
     }
 
-    public async Task DeleteTransactionAsync(int id)
+    // ==========================================
+    // UPDATE TRANSACTION AMOUNT
+    // ==========================================
+
+    public async Task UpdateTransactionAmountAsync(
+        int id,
+        decimal amount)
     {
         if (id <= 0)
+        {
             throw new ArgumentOutOfRangeException(
                 nameof(id),
-                "El ID debe ser mayor que cero.");
+                "Transaction ID must be greater than zero.");
+        }
 
-        var transaction =
-            await _transactionRepository
-                .GetTransactionForUpdateByIdAsync(id);
+        if (amount == 0m)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(amount),
+                "Transaction amount cannot be zero.");
+        }
+
+        var transaction = await _transactionRepository
+            .GetTransactionForUpdateByIdAsync(id);
 
         if (transaction is null)
+        {
             throw new KeyNotFoundException(
-                $"No se encontró la transacción {id}.");
+                $"Transaction with ID {id} was not found.");
+        }
 
-        // IMPORTANTE:
-        // Sustituir por una anulación o reversión auditada
-        // antes de usar esta operación en producción.
-        await _transactionRepository
-            .DeleteTransactionAsync(transaction);
+        // Preserve the original transaction type
+        decimal normalizedAmount = transaction.TypeTransaction switch
+        {
+            TypeTransaction.Income => Math.Abs(amount),
+
+            TypeTransaction.Spent => -Math.Abs(amount),
+
+            _ => throw new InvalidOperationException(
+                "Unsupported transaction type.")
+        };
+
+        if (transaction.FinancialTransactionsHistory is null)
+        {
+            throw new InvalidOperationException(
+                "The financial history associated with this transaction was not found.");
+        }
+
+        transaction.Amount = normalizedAmount;
+
+        transaction.FinancialTransactionsHistory.AmountTransaction =
+            normalizedAmount;
+
+        await _transactionRepository.UpdateTransactionAmountAsync(transaction);
     }
 }

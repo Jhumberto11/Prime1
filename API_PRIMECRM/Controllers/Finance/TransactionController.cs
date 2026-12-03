@@ -1,74 +1,46 @@
 using API_PRIMECRM.Domain.DTOs.Finance;
 using API_PRIMECRM.Domain.Interfaces.Services;
-using API_PRIMECRM.Domain.Models.Finances;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
-namespace API_PRIMECRM.Controllers.Finance
+namespace API_PRIMECRM.Controllers.Finances
 {
-    [Route("api/[controller]")]
     [ApiController]
-    public class TransactionController : ControllerBase
+    [Route("api/transactions")]
+    public class TransactionsController : ControllerBase
     {
+        private readonly ITransactionsService _transactionsService;
 
-        private readonly ITransactionService _transactionService;
-
-        public TransactionController(
-            ITransactionService transactionService)
+        public TransactionsController(
+            ITransactionsService transactionsService)
         {
-            _transactionService = transactionService;
+            _transactionsService = transactionsService
+                ?? throw new ArgumentNullException(
+                    nameof(transactionsService));
         }
 
-        // GET: api/transactions
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<Transaction>>> GetAll()
-        {
-            var transactions = await _transactionService
-                .GetAllTransactionsAsync();
+        // ==========================================
+        // CREATE EXPENSE
+        // POST: api/transactions/expenses
+        // ==========================================
 
-            return Ok(transactions);
-        }
-
-        // GET: api/transactions/5
-        [HttpGet("{id:int}")]
-        public async Task<ActionResult<Transaction>> GetById(int id)
-        {
-            if (id <= 0)
-                return BadRequest(new
-                {
-                    message = "El ID debe ser mayor que cero."
-                });
-
-            try
-            {
-                var transaction = await _transactionService
-                    .GetTransactionByIdAsync(id);
-
-                return Ok(transaction);
-            }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound(new
-                {
-                    message = ex.Message
-                });
-            }
-        }
-
-        // POST: api/transactions
-        [HttpPost]
-        public async Task<IActionResult> Create(
-            [FromBody] TransaccionDto dto)
+        [HttpPost("expenses")]
+        public async Task<IActionResult> CreateExpense(
+            [FromBody] TransaccionDto transaction)
         {
             try
             {
-                await _transactionService.AddTransactionAsync(dto);
+                var result = await _transactionsService
+                    .CreateExpenseTransactionAsync(transaction);
 
                 return StatusCode(
                     StatusCodes.Status201Created,
                     new
                     {
-                        message = "Transacción registrada correctamente."
+                        message = "Expense transaction created successfully.",
+                        amount = result.Amount,
+                        type = result.TypeTransaction.ToString(),
+                        status = result.Status.ToString(),
+                        date = result.Date
                     });
             }
             catch (ArgumentException ex)
@@ -80,22 +52,101 @@ namespace API_PRIMECRM.Controllers.Finance
             }
         }
 
-        // DELETE: api/transactions/5
-        [HttpDelete("{id:int}")]
-        public async Task<IActionResult> Delete(int id)
+        // ==========================================
+        // CREATE INCOME
+        // POST: api/transactions/incomes
+        // ==========================================
+
+        [HttpPost("incomes")]
+        public async Task<IActionResult> CreateIncome(
+            [FromBody] TransaccionDto transaction)
         {
-            if (id <= 0)
+            try
+            {
+                var result = await _transactionsService
+                    .CreateIncomeTransactionAsync(transaction);
+
+                return StatusCode(
+                    StatusCodes.Status201Created,
+                    new
+                    {
+                        message = "Income transaction created successfully.",
+                        amount = result.Amount,
+                        type = result.TypeTransaction.ToString(),
+                        status = result.Status.ToString(),
+                        date = result.Date
+                    });
+            }
+            catch (ArgumentException ex)
+            {
                 return BadRequest(new
                 {
-                    message = "El ID debe ser mayor que cero."
+                    message = ex.Message
                 });
+            }
+        }
+
+        // ==========================================
+        // GET TRANSACTION BY ID
+        // GET: api/transactions/{id}
+        // ==========================================
+
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            if (id <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Transaction ID must be greater than zero."
+                });
+            }
+
+            var transaction = await _transactionsService
+                .GetTransactionByIdAsync(id);
+
+            if (transaction is null)
+            {
+                return NotFound(new
+                {
+                    message = $"Transaction with ID {id} was not found."
+                });
+            }
+
+            return Ok(transaction);
+        }
+
+        // ==========================================
+        // UPDATE TRANSACTION AMOUNT
+        // PATCH: api/transactions/{id}/amount
+        // ==========================================
+
+        [HttpPatch("{id:int}/amount")]
+        public async Task<IActionResult> UpdateAmount(
+            int id,
+            [FromBody] UpdateTransactionAmountDto dto)
+        {
+            if (id <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Transaction ID must be greater than zero."
+                });
+            }
 
             try
             {
-                await _transactionService
-                    .DeleteTransactionAsync(id);
+                await _transactionsService
+                    .UpdateTransactionAmountAsync(id, dto.Amount);
 
                 return NoContent();
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new
+                {
+                    message = ex.Message
+                });
             }
             catch (KeyNotFoundException ex)
             {
@@ -105,6 +156,5 @@ namespace API_PRIMECRM.Controllers.Finance
                 });
             }
         }
-
     }
 }
